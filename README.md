@@ -1,66 +1,40 @@
-# New Sarathi Motor Driving Training School — Website (v2)
+# New Sarathi Motor Driving Training School — Website
 
-Professional, bilingual (Kannada + English) full-stack website.
+Full-stack website: **frontend + backend + database**, all in `server.js`
+(one file), plus `package.json` for the single dependency.
 
-## Folder structure
-```
-sarathi-driving-school/
-├── server.js              ← backend + page generation (run this)
-├── package.json
-├── database.json          ← auto-created on first form submission
-└── public/
-    ├── css/style.css       ← all styling
-    ├── js/main.js          ← slideshow, forms, nav, scroll reveal
-    └── images/
-        ├── owner-ramesh.jpg
-        ├── slide1-instruction.jpg
-        ├── slide2-classroom.jpg
-        └── slide3-license.jpg
-```
-**Keep this exact folder structure** — the site loads `/css/style.css`,
-`/js/main.js`, and `/images/...` from the `public` folder automatically.
-
-## What's new in v2
-- **Homepage/hero** now shows only the school name + location, with a
-  full-screen background slideshow of your 3 uploaded photos
-- **Bilingual** — Kannada + English side by side throughout
-- **Owner section** — Ramesh's photo styled as a driving-licence style
-  ID card, with 15+ years experience, role, and languages
-- **Live Google Map** — embedded directly with your exact address, plus
-  a "Get Directions" button
-- **More professional visual design** — licence-category cards, muted
-  navy/gold/ivory palette, serif + Kannada display type, restrained
-  motion (no busy poster-style clutter)
+## Features
+- Modern animated hero, sticky navbar, mobile-responsive design
+- Services, Two Wheeler / Four Wheeler course sections
+- Enrollment form + Contact form → saved to a real backend
+- WhatsApp & Call floating action buttons (uses your poster's numbers)
+- Quick-enroll popup modal
+- `/admin` dashboard to view every enrollment & message submitted
+- JSON-file "database" (`database.json`, auto-created) — swappable later
+  for SQLite/MySQL/MongoDB without touching the routes
 
 ## Run it (VS Code)
-1. Make sure the folder structure above is exactly as shown (the
-   `public` folder must sit next to `server.js`)
-2. Open the project **folder** (not a single file) in VS Code
-3. Terminal → New Terminal, then:
 ```bash
 npm install
 npm start
 ```
-4. Open **http://localhost:3000**
-5. Admin dashboard (view enquiries): **http://localhost:3000/admin?key=sarathi123**
+Then open:
+- Website: http://localhost:3000
+- Admin dashboard: http://localhost:3000/admin?key=sarathi123
 
 ⚠️ Change `ADMIN_KEY` at the top of `server.js` before deploying live.
 
 ## Customize
-- Text/contact info/owner bio → edit the `SCHOOL` object near the top
-  of `server.js`
-- Colors/fonts → edit the `:root` variables at the top of
-  `public/css/style.css`
-- Replace any photo → drop a new image into `public/images/` with the
-  same filename
+Edit the `SCHOOL` object near the top of `server.js` to update phone
+numbers, address, services, courses, or highlights — the whole site
+updates automatically since the HTML is generated from that data.
 
-## Note on the Kannada translations
-The Kannada copy was machine-assisted. It's understandable, but I'd
-recommend having a native Kannada speaker do a quick review pass
-before this goes live for customers, just to make sure the phrasing
-feels natural.
+## Upgrading the database
+The `readDB()` / `writeDB()` functions are the only place that touch
+storage. Every route calls only those two functions, so swapping the
+JSON file for SQLite, PostgreSQL, or MongoDB later just means
+rewriting those two functions — no route code needs to change.
 
-## Upgrading the database later
-`readDB()` / `writeDB()` in `server.js` are the only functions that
-touch storage — swap those out for SQLite/MySQL/MongoDB later without
-touching any route logic.
+## Deploying
+Works on any Node host (Render, Railway, Vercel serverless adapter,
+a VPS, etc.). Just run `npm install && npm start`, or `node server.js`.

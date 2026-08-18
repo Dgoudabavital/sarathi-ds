@@ -1,16 +1,29 @@
 /**
  * =====================================================================
- *  NEW SARATHI MOTOR DRIVING TRAINING SCHOOL — FULL STACK WEBSITE (v2)
+ *  NEW SARATHI MOTOR DRIVING TRAINING SCHOOL — FULL STACK WEBSITE
  * =====================================================================
- *  Backend: Express API + JSON file database (database.json, auto-created)
- *  Frontend: server-rendered HTML (this file) + /public/css, /public/js,
- *            /public/images (served as static files)
+ *  ONE FILE. Frontend (HTML/CSS/JS) + Backend (Express API) + Database
+ *  (lightweight JSON file store — zero native build tools required).
  *
- *  RUN:
- *      npm install
- *      npm start
- *      -> open http://localhost:3000
- *      -> admin dashboard: http://localhost:3000/admin?key=sarathi123
+ *  HOW TO RUN (VS Code):
+ *   1. Open this folder in VS Code.
+ *   2. Make sure you also have "package.json" (provided alongside this
+ *      file) in the same folder.
+ *   3. In the VS Code terminal run:
+ *          npm install
+ *          npm start
+ *   4. Open  http://localhost:3000  in your browser.
+ *   5. Admin dashboard (view enquiries):
+ *          http://localhost:3000/admin?key=sarathi123
+ *      (Change ADMIN_KEY below before going live!)
+ *
+ *  DATABASE:
+ *   Uses a simple JSON file "database.json" (auto-created) to store
+ *   Enrollment & Contact form submissions. This keeps the project to a
+ *   single dependency-free file you can run anywhere instantly.
+ *   --> To upgrade to a real DB (SQLite/MySQL/Postgres/MongoDB) later,
+ *       just swap out the readDB()/writeDB() functions below — every
+ *       route already calls only those two functions.
  * =====================================================================
  */
 
@@ -21,15 +34,13 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 3000;
 const DB_FILE = path.join(__dirname, "database.json");
-const ADMIN_KEY = process.env.ADMIN_KEY || "sarathi123"; // change before going live
+const ADMIN_KEY = "sarathi123"; // 🔒 CHANGE THIS before deploying live
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, "public")));
 
 /* --------------------------------------------------------------------
-   MINI "DATABASE" LAYER (JSON file based — swap readDB/writeDB for a
-   real database later; every route only ever calls these two functions)
+   MINI "DATABASE" LAYER (JSON file based)
 -------------------------------------------------------------------- */
 function readDB() {
   if (!fs.existsSync(DB_FILE)) {
@@ -44,51 +55,44 @@ function writeDB(data) {
 }
 
 /* --------------------------------------------------------------------
-   BUSINESS DATA — edit here to update the whole site
+   BUSINESS DATA (edit these to update the whole site instantly)
 -------------------------------------------------------------------- */
 const SCHOOL = {
-  nameEn: "New Sarathi Motor Driving Training School",
-  nameKn: "ನ್ಯೂ ಸಾರಥಿ ಮೋಟಾರ್ ಡ್ರೈವಿಂಗ್ ತರಬೇತಿ ಶಾಲೆ",
-  taglineKn: "ಸುರಕ್ಷಿತ ಚಾಲನೆ – ಸುರಕ್ಷಿತ ಜೀವನ",
-  taglineEn: "Safe Driving — Safe Life",
-  cityLine: "Sindhanur, Raichur District, Karnataka",
+  name: "New Sarathi Motor Driving Training School",
+  tagline: "Drive Today, Safe Tomorrow",
+  kannadaTagline: "ಸುರಕ್ಷಿತ ಚಾಲನೆ – ಸುರಕ್ಷಿತ ಜೀವನ",
   phones: ["9008213100", "8884801548", "6362219547"],
   whatsapp: "918884801548",
   address:
     "Near Kustagi Road, Kudalasangameshwara Talkies Life Side, Sindhanur, Raichur District - 584128",
-  owner: {
-    name: "Ramesh",
-    nameKn: "ರಮೇಶ್",
-    role: "Founder & Chief Instructor",
-    roleKn: "ಸಂಸ್ಥಾಪಕ ಮತ್ತು ಮುಖ್ಯ ತರಬೇತುದಾರ",
-    experience: "15+ Years",
-    experienceKn: "೧೫+ ವರ್ಷ",
-    languages: "Kannada, English",
-    bioEn:
-      "With over 15 years of hands-on training experience, Ramesh has personally guided thousands of students across Sindhanur to become confident, responsible drivers — with a focus on real road safety, not just passing the test.",
-    bioKn:
-      "೧೫ ವರ್ಷಗಳಿಗೂ ಹೆಚ್ಚು ಅನುಭವ ಹೊಂದಿರುವ ರಮೇಶ್ ಅವರು ಸಿಂಧನೂರಿನ ಸಾವಿರಾರು ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಆತ್ಮವಿಶ್ವಾಸದ ಮತ್ತು ಜವಾಬ್ದಾರಿಯುತ ಚಾಲಕರಾಗಲು ಮಾರ್ಗದರ್ಶನ ನೀಡಿದ್ದಾರೆ.",
-  },
-};
-
-const MAP_QUERY = encodeURIComponent(SCHOOL.address);
-const MAP_EMBED_URL = `https://www.google.com/maps?q=${MAP_QUERY}&output=embed`;
-const MAP_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${MAP_QUERY}`;
-
-/* --------------------------------------------------------------------
-   SMALL INLINE ICONS (kept as plain SVG strings — no external deps)
--------------------------------------------------------------------- */
-const ICONS = {
-  bike: `<svg viewBox="0 0 48 48" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="34" r="7"/><circle cx="38" cy="34" r="7"/><path d="M10 34l7-16h9l6 9h6"/><path d="M17 18l4-6h6"/><path d="M27 27l-3-9"/></svg>`,
-  car: `<svg viewBox="0 0 48 48" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 28l3-10a4 4 0 0 1 4-3h22a4 4 0 0 1 4 3l3 10"/><rect x="4" y="28" width="40" height="9" rx="3"/><circle cx="13" cy="37" r="3.4"/><circle cx="35" cy="37" r="3.4"/><path d="M12 18h24"/></svg>`,
-  phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
-  pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
-  clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`,
-  whatsapp: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.198.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12.004 2C6.477 2 2 6.477 2 12.004c0 1.984.578 3.83 1.575 5.386L2 22l4.75-1.55A9.94 9.94 0 0 0 12.004 22C17.53 22 22 17.53 22 12.004 22 6.477 17.53 2 12.004 2zm0 18.09a8.06 8.06 0 0 1-4.114-1.127l-.295-.176-2.816.92.925-2.744-.192-.283A8.06 8.06 0 1 1 20.06 12.004a8.07 8.07 0 0 1-8.056 8.086z"/></svg>`,
+  services: [
+    { icon: "🎓", title: "LLR", sub: "Learner's Licence (LLR)" },
+    { icon: "🪪", title: "Driving Licence", sub: "LMV & MCWG" },
+    { icon: "🛞", title: "Driving Training", sub: "Two Wheeler & Four Wheeler" },
+    { icon: "🔄", title: "Licence Renewal", sub: "DL Renewal" },
+  ],
+  courses: [
+    {
+      type: "Two Wheeler",
+      icon: "🏍️",
+      points: ["Experienced trainers", "Practical training", "Safe driving skills"],
+    },
+    {
+      type: "Four Wheeler",
+      icon: "🚗",
+      points: ["Practical training", "Safe driving", "Vehicle rules knowledge"],
+    },
+  ],
+  highlights: [
+    "Fast & Easy Process",
+    "Friendly Service",
+    "100% Genuine Guidance",
+    "Your Trust, Our Success",
+  ],
 };
 
 /* --------------------------------------------------------------------
-   FRONTEND — rendered as a single HTML page
+   FRONTEND — rendered as a single HTML page (CSS + JS inline)
 -------------------------------------------------------------------- */
 function renderPage() {
   return `<!DOCTYPE html>
@@ -96,20 +100,297 @@ function renderPage() {
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>${SCHOOL.nameEn} | ${SCHOOL.cityLine}</title>
-<meta name="description" content="${SCHOOL.nameEn} - LLR, Driving Licence (LMV & MCWG), Two Wheeler & Four Wheeler training, Licence Renewal in Sindhanur, Raichur District." />
+<title>${SCHOOL.name} | Learn to Drive with Confidence</title>
+<meta name="description" content="${SCHOOL.name} - Two Wheeler & Four Wheeler driving training, LLR, Driving Licence & Renewal services in Sindhanur, Raichur." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Baloo+Tamma+2:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0c1f4b;
+    --navy-light:#123071;
+    --red:#c8102e;
+    --gold:#f4b400;
+    --green:#128c3e;
+    --white:#ffffff;
+    --bg:#f6f7fb;
+    --shadow: 0 10px 30px rgba(12,31,75,0.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Poppins',sans-serif;
+    background:var(--bg);
+    color:#1b2340;
+    overflow-x:hidden;
+  }
+  a{text-decoration:none;color:inherit;}
+  ul{list-style:none;}
+  img{max-width:100%;display:block;}
+  .container{max-width:1200px;margin:0 auto;padding:0 24px;}
+
+  /* ---------- Top strip ---------- */
+  .topstrip{
+    background:var(--navy);
+    color:#dbe3ff;
+    font-size:13px;
+    padding:6px 0;
+  }
+  .topstrip .container{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+  .topstrip .kannada{color:var(--gold);font-weight:600;}
+  .topstrip .contacts{display:flex;gap:16px;flex-wrap:wrap;}
+
+  /* ---------- Navbar ---------- */
+  nav{
+    position:sticky;top:0;z-index:1000;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter: blur(10px);
+    box-shadow:0 2px 18px rgba(12,31,75,0.08);
+  }
+  nav .container{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;color:var(--navy);}
+  .brand .logo-circle{
+    width:48px;height:48px;border-radius:50%;
+    background:conic-gradient(from 180deg, #ff9933, #ffffff, #128807, #ff9933);
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;box-shadow:var(--shadow);
+  }
+  .brand span.sub{display:block;font-size:11px;color:var(--red);font-weight:600;letter-spacing:.5px;}
+  .navlinks{display:flex;gap:28px;align-items:center;font-weight:600;font-size:15px;}
+  .navlinks a{position:relative;padding:4px 0;color:var(--navy);transition:.25s;}
+  .navlinks a:hover{color:var(--red);}
+  .navlinks a::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:0;background:var(--red);transition:.3s;}
+  .navlinks a:hover::after{width:100%;}
+  .btn{
+    display:inline-block;padding:12px 26px;border-radius:50px;font-weight:700;font-size:14px;
+    cursor:pointer;border:none;transition:.3s;letter-spacing:.3px;
+  }
+  .btn-primary{background:var(--red);color:#fff;box-shadow:0 8px 20px rgba(200,16,46,0.35);}
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(200,16,46,0.45);}
+  .btn-gold{background:var(--gold);color:var(--navy);}
+  .btn-gold:hover{transform:translateY(-3px);}
+  .btn-outline{background:transparent;border:2px solid #fff;color:#fff;}
+  .btn-outline:hover{background:#fff;color:var(--navy);}
+  .menu-toggle{display:none;font-size:26px;background:none;border:none;color:var(--navy);cursor:pointer;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(244,180,0,0.25), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(200,16,46,0.25), transparent 45%),
+      linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 60%, #1a3a8a 100%);
+    color:#fff;
+    padding:90px 0 110px;
+    overflow:hidden;
+  }
+  .hero .container{display:flex;align-items:center;gap:50px;flex-wrap:wrap;}
+  .hero-text{flex:1;min-width:320px;}
+  .badge{
+    display:inline-block;background:var(--gold);color:var(--navy);
+    font-weight:700;font-size:13px;padding:8px 16px;border-radius:50px;
+    margin-bottom:20px;letter-spacing:.4px;
+  }
+  .hero h1{
+    font-size:clamp(34px,5vw,58px);
+    font-weight:900;line-height:1.08;margin-bottom:18px;
+    text-shadow:0 4px 24px rgba(0,0,0,0.25);
+  }
+  .hero h1 .accent{color:var(--red);-webkit-text-stroke:1px rgba(255,255,255,0.15);}
+  .hero p.italic{
+    font-family:'Playfair Display', serif;font-style:italic;
+    font-size:20px;color:#cdd7ff;margin-bottom:28px;
+  }
+  .hero-ctas{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:28px;}
+  .hero-stats{display:flex;gap:34px;flex-wrap:wrap;margin-top:10px;}
+  .hero-stats div h3{font-size:26px;color:var(--gold);font-weight:800;}
+  .hero-stats div p{font-size:13px;color:#c6d0f5;}
+  .hero-visual{flex:1;min-width:300px;display:flex;justify-content:center;position:relative;}
+  .car-card{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:24px;padding:40px;text-align:center;
+    backdrop-filter:blur(6px);
+    animation:float 4s ease-in-out infinite;
+  }
+  .car-card .emoji{font-size:120px;filter:drop-shadow(0 20px 20px rgba(0,0,0,0.35));}
+  .l-plate{
+    position:absolute;top:10px;right:20px;background:#fff;color:var(--red);
+    font-weight:900;font-size:22px;padding:6px 14px;border-radius:8px;
+    box-shadow:var(--shadow);transform:rotate(8deg);
+  }
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+
+  .wave{position:absolute;bottom:-2px;left:0;width:100%;line-height:0;}
+
+  /* ---------- Section titles ---------- */
+  .section{padding:90px 0;}
+  .section-head{text-align:center;max-width:640px;margin:0 auto 50px;}
+  .section-head .tag{
+    color:var(--red);font-weight:700;letter-spacing:2px;font-size:13px;text-transform:uppercase;
+  }
+  .section-head h2{font-size:clamp(28px,4vw,40px);font-weight:800;color:var(--navy);margin-top:10px;}
+  .section-head p{color:#5b6483;margin-top:12px;font-size:15px;}
+  .divider{width:70px;height:4px;background:var(--gold);margin:16px auto 0;border-radius:4px;}
+
+  /* ---------- Services ---------- */
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;}
+  .service-card{
+    background:#fff;border-radius:18px;padding:32px 22px;text-align:center;
+    box-shadow:var(--shadow);transition:.35s;border-bottom:4px solid transparent;
+  }
+  .service-card:hover{transform:translateY(-10px);border-bottom-color:var(--red);}
+  .service-card .icon{font-size:44px;margin-bottom:16px;}
+  .service-card h3{color:var(--navy);font-size:18px;font-weight:700;margin-bottom:6px;}
+  .service-card p{color:#6a7290;font-size:14px;}
+
+  /* ---------- Courses ---------- */
+  .courses-bg{background:linear-gradient(180deg,#fff, #eef1fb);}
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:32px;}
+  .course-card{
+    background:var(--navy);color:#fff;border-radius:22px;padding:36px;
+    position:relative;overflow:hidden;box-shadow:var(--shadow);
+  }
+  .course-card::before{
+    content:"";position:absolute;top:-40px;right:-40px;width:160px;height:160px;
+    background:radial-gradient(circle, rgba(244,180,0,0.35), transparent 70%);
+  }
+  .course-card .tab{
+    display:inline-block;background:var(--red);padding:6px 16px;border-radius:50px;
+    font-weight:700;font-size:12px;letter-spacing:1px;margin-bottom:18px;
+  }
+  .course-card .emoji{font-size:70px;margin-bottom:14px;}
+  .course-card h3{font-size:26px;font-weight:800;margin-bottom:14px;}
+  .course-card li{margin-bottom:8px;font-size:14.5px;color:#dbe3ff;display:flex;gap:8px;align-items:flex-start;}
+  .course-card li::before{content:"✔";color:var(--gold);font-weight:700;}
+  .course-card .btn{margin-top:22px;}
+
+  /* ---------- Why us / highlights ---------- */
+  .why{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;}
+  .why-visual{
+    background:linear-gradient(135deg,var(--red),#8f0d21);
+    border-radius:24px;padding:50px;color:#fff;text-align:center;box-shadow:var(--shadow);
+  }
+  .why-visual .emoji{font-size:90px;}
+  .why-visual h3{font-size:22px;margin-top:16px;font-weight:800;}
+  .why ul{display:grid;gap:18px;}
+  .why li{
+    display:flex;align-items:center;gap:14px;background:#fff;padding:16px 20px;border-radius:14px;
+    box-shadow:var(--shadow);font-weight:600;color:var(--navy);
+  }
+  .why li .tick{
+    width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;
+  }
+
+  /* ---------- Testimonials ---------- */
+  .testi-bg{background:var(--navy);color:#fff;}
+  .testi-bg .section-head h2{color:#fff;}
+  .testi-bg .section-head p{color:#c6d0f5;}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;}
+  .testi-card{
+    background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);
+    border-radius:18px;padding:28px;
+  }
+  .testi-card .stars{color:var(--gold);margin-bottom:12px;letter-spacing:2px;}
+  .testi-card p{color:#dbe3ff;font-size:14.5px;margin-bottom:18px;font-style:italic;}
+  .testi-card .who{display:flex;align-items:center;gap:12px;}
+  .avatar{
+    width:42px;height:42px;border-radius:50%;background:var(--gold);color:var(--navy);
+    display:flex;align-items:center;justify-content:center;font-weight:800;
+  }
+  .who b{display:block;font-size:14px;}
+  .who span{font-size:12px;color:#a9b6e8;}
+
+  /* ---------- Enroll + Contact ---------- */
+  .form-section{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:flex-start;}
+  .form-card{
+    background:#fff;border-radius:22px;padding:36px;box-shadow:var(--shadow);
+  }
+  .form-card h3{color:var(--navy);font-size:22px;font-weight:800;margin-bottom:6px;}
+  .form-card p.small{color:#6a7290;font-size:13.5px;margin-bottom:22px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+  .field label{font-size:13px;font-weight:600;color:var(--navy);}
+  .field input, .field select, .field textarea{
+    padding:12px 14px;border-radius:10px;border:1.5px solid #dfe3f2;font-family:inherit;font-size:14px;
+    transition:.2s;background:#fbfcff;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{outline:none;border-color:var(--red);background:#fff;}
+  .form-msg{margin-top:14px;font-size:14px;font-weight:600;display:none;padding:10px 14px;border-radius:10px;}
+  .form-msg.ok{background:#e6f7ea;color:var(--green);display:block;}
+  .form-msg.err{background:#fdeaea;color:var(--red);display:block;}
+
+  .info-card{background:var(--navy);color:#fff;border-radius:22px;padding:36px;box-shadow:var(--shadow);}
+  .info-card h3{font-size:22px;font-weight:800;margin-bottom:20px;}
+  .info-row{display:flex;gap:14px;align-items:flex-start;margin-bottom:20px;}
+  .info-row .ic{
+    width:42px;height:42px;background:var(--gold);color:var(--navy);border-radius:12px;
+    display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+  }
+  .info-row div p{color:#c6d0f5;font-size:14px;}
+  .map-frame{border-radius:14px;overflow:hidden;margin-top:10px;border:0;width:100%;height:220px;}
+
+  /* ---------- Footer ---------- */
+  footer{background:#081536;color:#c6d0f5;padding-top:60px;}
+  .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1.3fr;gap:40px;padding-bottom:40px;}
+  .footer-grid h4{color:#fff;font-size:16px;margin-bottom:18px;}
+  .footer-grid p, .footer-grid a{font-size:14px;color:#aab5e0;display:block;margin-bottom:10px;}
+  .footer-grid a:hover{color:var(--gold);}
+  .footer-bottom{
+    border-top:1px solid rgba(255,255,255,0.08);text-align:center;padding:20px 0;font-size:13px;color:#7f8bc0;
+  }
+
+  /* ---------- Floating buttons ---------- */
+  .floaters{position:fixed;bottom:26px;right:26px;display:flex;flex-direction:column;gap:14px;z-index:1200;}
+  .fab{
+    width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:26px;color:#fff;box-shadow:0 10px 26px rgba(0,0,0,0.25);cursor:pointer;transition:.25s;
+  }
+  .fab:hover{transform:scale(1.1);}
+  .fab.wa{background:#25d366;}
+  .fab.call{background:var(--red);}
+
+  /* ---------- Modal (enroll quick popup) ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(8,15,40,0.6);z-index:2000;
+    display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal-box{background:#fff;border-radius:20px;max-width:460px;width:100%;padding:34px;position:relative;animation:pop .25s ease;}
+  @keyframes pop{from{transform:scale(.9);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .modal-close{position:absolute;top:16px;right:18px;font-size:22px;background:none;border:none;cursor:pointer;color:#888;}
+
+  /* ---------- Responsive ---------- */
+  @media(max-width:980px){
+    .grid-4{grid-template-columns:repeat(2,1fr);}
+    .grid-3{grid-template-columns:1fr;}
+    .grid-2{grid-template-columns:1fr;}
+    .why{grid-template-columns:1fr;}
+    .form-section{grid-template-columns:1fr;}
+    .footer-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media(max-width:760px){
+    .navlinks{
+      position:fixed;top:70px;left:0;right:0;background:#fff;flex-direction:column;
+      padding:20px;box-shadow:var(--shadow);transform:translateY(-150%);transition:.3s;
+    }
+    .navlinks.open{transform:translateY(0);}
+    .menu-toggle{display:block;}
+    .grid-4{grid-template-columns:1fr;}
+    .form-row{grid-template-columns:1fr;}
+    .footer-grid{grid-template-columns:1fr;}
+    .topstrip .container{flex-direction:column;text-align:center;}
+  }
+</style>
 </head>
 <body>
 
 <!-- TOP STRIP -->
 <div class="topstrip">
   <div class="container">
-    <span>${SCHOOL.taglineKn} — ${SCHOOL.taglineEn}</span>
+    <span class="kannada">${SCHOOL.kannadaTagline}</span>
     <div class="contacts">
-      ${SCHOOL.phones.map(p => `<a href="tel:+91${p}">${p}</a>`).join("")}
+      ${SCHOOL.phones.map(p => `<span>📞 ${p}</span>`).join("")}
     </div>
   </div>
 </div>
@@ -117,283 +398,185 @@ function renderPage() {
 <!-- NAVBAR -->
 <nav>
   <div class="container">
-    <a href="#top" class="brand">
-      <div class="mark"></div>
-      <div class="word">New Sarathi <small>MOTOR DRIVING TRAINING SCHOOL</small></div>
-    </a>
+    <div class="brand">
+      <div class="logo-circle">🚦</div>
+      <div>
+        ${SCHOOL.name.toUpperCase()}
+        <span class="sub">TRAINING SCHOOL</span>
+      </div>
+    </div>
     <ul class="navlinks" id="navlinks">
       <li><a href="#services">Services</a></li>
       <li><a href="#courses">Courses</a></li>
-      <li><a href="#owner">Instructor</a></li>
-      <li><a href="#reviews">Reviews</a></li>
-      <li><a href="#visit">Visit / Contact</a></li>
+      <li><a href="#why">Why Us</a></li>
+      <li><a href="#testimonials">Reviews</a></li>
+      <li><a href="#contact">Contact</a></li>
       <li><a href="#enroll" class="btn btn-primary" onclick="openModal()">Enroll Now</a></li>
     </ul>
-    <button class="menu-toggle" id="menuToggle">☰</button>
+    <button class="menu-toggle" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
   </div>
 </nav>
 
-<!-- HERO — name + location only, real photo slideshow -->
-<header class="hero" id="top">
-  <div class="hero-slides">
-    <div class="hero-slide active" style="background-image:url('/images/slide1-instruction.jpg')"></div>
-    <div class="hero-slide" style="background-image:url('/images/slide2-classroom.jpg')"></div>
-    <div class="hero-slide" style="background-image:url('/images/slide3-license.jpg')"></div>
-  </div>
-  <div class="hero-scrim"></div>
-  <div class="hero-content">
-    <div class="container">
-      <span class="hero-badge">Government Approved Training</span>
-      <h1 class="hero-name-en">New Sarathi <span class="accent">Motor Driving</span><br/>Training School</h1>
-      <div class="hero-name-kn kn">${SCHOOL.nameKn}</div>
-      <div class="hero-loc">
-        ${ICONS.pin}
-        <span>${SCHOOL.cityLine}</span>
+<!-- HERO -->
+<header class="hero">
+  <div class="container">
+    <div class="hero-text">
+      <span class="badge">⭐ LEARN TO DRIVE – DRIVE WITH CONFIDENCE</span>
+      <h1>${SCHOOL.name.replace("New Sarathi Motor Driving", "New Sarathi <span class='accent'>Motor Driving</span>")}</h1>
+      <p class="italic">"${SCHOOL.tagline}"</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary" onclick="openModal()">🚗 Enroll Now</button>
+        <a href="tel:+91${SCHOOL.phones[0]}" class="btn btn-outline">📞 Call Us</a>
+      </div>
+      <div class="hero-stats">
+        <div><h3>2000+</h3><p>Students Trained</p></div>
+        <div><h3>100%</h3><p>Genuine Guidance</p></div>
+        <div><h3>3★</h3><p>Rated School</p></div>
       </div>
     </div>
+    <div class="hero-visual">
+      <div class="car-card">
+        <div class="emoji">🚗</div>
+      </div>
+      <div class="l-plate">L</div>
+    </div>
   </div>
-  <div class="hero-dots">
-    <button class="active"></button><button></button><button></button>
-  </div>
-  <div class="hero-scroll">SCROLL</div>
+  <svg class="wave" viewBox="0 0 1440 100" xmlns="http://www.w3.org/2000/svg"><path fill="#f6f7fb" d="M0,64L80,58.7C160,53,320,43,480,48C640,53,800,75,960,74.7C1120,75,1280,53,1360,42.7L1440,32L1440,100L0,100Z"></path></svg>
 </header>
 
-<!-- MISSION STRIP -->
-<div class="mission">
-  <div class="container">
-    <div class="kn">${SCHOOL.taglineKn}</div>
-    <div class="en">${SCHOOL.taglineEn} — Only driving training & driving licence related services.</div>
-  </div>
-</div>
-
-<!-- SERVICES (as licence-category cards) -->
+<!-- SERVICES -->
 <section class="section" id="services">
   <div class="container">
-    <div class="section-head reveal">
-      <div class="eyebrow">Licence Categories We Handle</div>
-      <h2>Our Services</h2>
-      <div class="kn-line kn">ನಮ್ಮ ಸೇವೆಗಳು</div>
-      <p class="desc">Everything related to your driving licence, in one place — fast processing and honest guidance from start to finish.</p>
+    <div class="section-head">
+      <span class="tag">Our Services</span>
+      <h2>Everything You Need, In One Place</h2>
+      <div class="divider"></div>
+      <p>Only driving training & driving licence related services — fast, friendly and 100% genuine.</p>
     </div>
-    <div class="cat-grid">
-      <div class="cat-card reveal">
-        <span class="cat-code">LLR</span>
-        <h3>Learner's Licence</h3>
-        <p>Application & test guidance</p>
-      </div>
-      <div class="cat-card reveal">
-        <span class="cat-code">LMV / MCWG</span>
-        <h3>Driving Licence</h3>
-        <p>Light Motor Vehicle & two-wheeler</p>
-      </div>
-      <div class="cat-card reveal">
-        <span class="cat-code">2W / 4W</span>
-        <h3>Driving Training</h3>
-        <p>Two wheeler & four wheeler</p>
-      </div>
-      <div class="cat-card reveal">
-        <span class="cat-code">RENEW</span>
-        <h3>Licence Renewal</h3>
-        <p>DL renewal assistance</p>
-      </div>
+    <div class="grid-4">
+      ${SCHOOL.services.map(s => `
+      <div class="service-card">
+        <div class="icon">${s.icon}</div>
+        <h3>${s.title}</h3>
+        <p>${s.sub}</p>
+      </div>`).join("")}
     </div>
   </div>
 </section>
 
 <!-- COURSES -->
-<section class="section" id="courses" style="background:var(--paper-dim);border-top:1px solid var(--line);border-bottom:1px solid var(--line);">
+<section class="section courses-bg" id="courses">
   <div class="container">
-    <div class="section-head reveal">
-      <div class="eyebrow">Hands-On Training</div>
-      <h2>Driving Training Classes</h2>
-      <div class="kn-line kn">ಚಾಲನಾ ತರಬೇತಿ ತರಗತಿಗಳು</div>
+    <div class="section-head">
+      <span class="tag">Driving Training Classes</span>
+      <h2>Choose Your Training Track</h2>
+      <div class="divider"></div>
     </div>
-    <div class="course-grid">
-      <div class="course-card reveal">
-        <div class="course-icon">${ICONS.bike}</div>
-        <span class="course-tag">Two Wheeler</span>
-        <h3>Two Wheeler Training</h3>
-        <span class="kn">ದ್ವಿಚಕ್ರ ವಾಹನ ತರಬೇತಿ</span>
+    <div class="grid-2">
+      ${SCHOOL.courses.map(c => `
+      <div class="course-card">
+        <span class="tab">${c.type.toUpperCase()}</span>
+        <div class="emoji">${c.icon}</div>
+        <h3>${c.type} Training</h3>
         <ul>
-          <li>Experienced trainers <span class="mark">✓</span></li>
-          <li>Practical, on-road practice <span class="mark">✓</span></li>
-          <li>Safe driving fundamentals <span class="mark">✓</span></li>
+          ${c.points.map(p => `<li>${p}</li>`).join("")}
         </ul>
-        <button class="btn btn-gold" onclick="openModal('Two Wheeler')">Enroll for Two Wheeler</button>
-      </div>
-      <div class="course-card reveal">
-        <div class="course-icon">${ICONS.car}</div>
-        <span class="course-tag">Four Wheeler</span>
-        <h3>Four Wheeler Training</h3>
-        <span class="kn">ನಾಲ್ಕು ಚಕ್ರ ವಾಹನ ತರಬೇತಿ</span>
-        <ul>
-          <li>Practical training <span class="mark">✓</span></li>
-          <li>Safe driving practices <span class="mark">✓</span></li>
-          <li>Traffic rules & vehicle knowledge <span class="mark">✓</span></li>
-        </ul>
-        <button class="btn btn-gold" onclick="openModal('Four Wheeler')">Enroll for Four Wheeler</button>
-      </div>
+        <button class="btn btn-gold" onclick="openModal('${c.type}')">Enroll for ${c.type}</button>
+      </div>`).join("")}
     </div>
   </div>
 </section>
 
-<!-- OWNER / TRAINER ID CARD -->
-<section class="section owner-panel" id="owner">
-  <div class="container">
-    <div class="section-head reveal">
-      <div class="eyebrow">Meet Your Instructor</div>
-      <h2>Trained by Experience</h2>
-      <div class="kn-line kn" style="color:var(--marigold)">ನಿಮ್ಮ ತರಬೇತುದಾರರನ್ನು ಭೇಟಿ ಮಾಡಿ</div>
+<!-- WHY US -->
+<section class="section" id="why">
+  <div class="container why">
+    <div class="why-visual">
+      <div class="emoji">🏆</div>
+      <h3>Expert Trainers.<br/>Safe Driving.<br/>Better Future.</h3>
     </div>
-
-    <div class="id-card reveal">
-      <div class="id-photo">
-        <img src="/images/owner-ramesh.jpg" alt="${SCHOOL.owner.name}, Founder & Chief Instructor"/>
-      </div>
-      <div class="id-body">
-        <div class="id-top">
-          <div>
-            <h3>${SCHOOL.owner.name}</h3>
-            <div class="role kn">${SCHOOL.owner.roleKn}</div>
-          </div>
-          <div class="id-seal"><b>15+</b>YEARS<br/>EXPERIENCE</div>
-        </div>
-        <div class="id-fields">
-          <div class="id-field">
-            <label>Role</label>
-            <div class="val">${SCHOOL.owner.role}</div>
-          </div>
-          <div class="id-field">
-            <label>Experience</label>
-            <div class="val">${SCHOOL.owner.experience}</div>
-          </div>
-          <div class="id-field">
-            <label>Languages</label>
-            <div class="val">${SCHOOL.owner.languages}</div>
-          </div>
-          <div class="id-field">
-            <label>Location</label>
-            <div class="val">Sindhanur, Raichur</div>
-          </div>
-        </div>
-        <div class="id-bio">
-          ${SCHOOL.owner.bioEn}
-          <span class="kn">${SCHOOL.owner.bioKn}</span>
-        </div>
-      </div>
-    </div>
+    <ul>
+      ${SCHOOL.highlights.map(h => `<li><span class="tick">✔</span> ${h}</li>`).join("")}
+    </ul>
   </div>
 </section>
 
 <!-- TESTIMONIALS -->
-<section class="section" id="reviews">
+<section class="section testi-bg" id="testimonials">
   <div class="container">
-    <div class="section-head reveal">
-      <div class="eyebrow">Student Feedback</div>
+    <div class="section-head">
+      <span class="tag" style="color:var(--gold)">Testimonials</span>
       <h2>What Our Students Say</h2>
-      <div class="kn-line kn">ವಿದ್ಯಾರ್ಥಿಗಳ ಅಭಿಪ್ರಾಯ</div>
+      <div class="divider"></div>
     </div>
-    <div class="testi-grid">
-      <div class="testi-card reveal">
-        <div class="testi-stars">★★★★★</div>
-        <p>"Very friendly trainers and genuine guidance. I got my licence without any hassle."</p>
-        <div class="testi-who"><div class="testi-avatar">R</div><div><b>Ravi Kumar</b><span>Four Wheeler Course</span></div></div>
+    <div class="grid-3">
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p>"Very friendly trainers and genuine guidance. I got my licence without any hassle!"</p>
+        <div class="who"><div class="avatar">R</div><div><b>Ravi Kumar</b><span>Four Wheeler Course</span></div></div>
       </div>
-      <div class="testi-card reveal">
-        <div class="testi-stars">★★★★★</div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
         <p>"Fast and easy process, from LLR to full licence. Highly recommended school in Sindhanur."</p>
-        <div class="testi-who"><div class="testi-avatar">S</div><div><b>Sunita Patil</b><span>Two Wheeler Course</span></div></div>
+        <div class="who"><div class="avatar">S</div><div><b>Sunita Patil</b><span>Two Wheeler Course</span></div></div>
       </div>
-      <div class="testi-card reveal">
-        <div class="testi-stars">★★★★★</div>
-        <p>"Safe driving practices taught really well by Ramesh sir. Now I drive with full confidence."</p>
-        <div class="testi-who"><div class="testi-avatar">M</div><div><b>Manjunath</b><span>Licence Renewal</span></div></div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p>"Safe driving practices taught really well. Now I drive with full confidence."</p>
+        <div class="who"><div class="avatar">M</div><div><b>Manjunath</b><span>Licence Renewal</span></div></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ENROLL FORM -->
-<section class="section" id="enroll" style="background:var(--paper-dim);border-top:1px solid var(--line);border-bottom:1px solid var(--line);">
-  <div class="container">
-    <div class="section-head reveal">
-      <div class="eyebrow">Get Started</div>
-      <h2>Enroll for Training</h2>
-      <div class="kn-line kn">ತರಬೇತಿಗಾಗಿ ನೋಂದಾಯಿಸಿ</div>
-      <p class="desc">Fill the form below and our team will call you back shortly.</p>
+<!-- ENROLL + CONTACT -->
+<section class="section" id="enroll">
+  <div class="container form-section">
+    <div class="form-card">
+      <h3>Enroll for Training</h3>
+      <p class="small">Fill the form below and our team will contact you shortly.</p>
+      <form id="enrollForm">
+        <div class="form-row">
+          <div class="field"><label>Full Name</label><input type="text" name="name" required placeholder="Your name"/></div>
+          <div class="field"><label>Phone Number</label><input type="tel" name="phone" required placeholder="10-digit mobile"/></div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Course</label>
+            <select name="course" required>
+              <option value="">Select course</option>
+              <option value="Two Wheeler">Two Wheeler Training</option>
+              <option value="Four Wheeler">Four Wheeler Training</option>
+              <option value="LLR">Learner's Licence (LLR)</option>
+              <option value="Licence Renewal">Licence Renewal</option>
+            </select>
+          </div>
+          <div class="field"><label>Preferred Date</label><input type="date" name="date"/></div>
+        </div>
+        <div class="field"><label>Message (optional)</label><textarea name="message" rows="3" placeholder="Anything you'd like us to know"></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">🚀 Submit Enrollment</button>
+        <div class="form-msg" id="enrollMsg"></div>
+      </form>
     </div>
-    <div class="form-grid">
-      <div class="form-card reveal">
-        <h3>Enrollment Form</h3>
-        <p class="small">We'll confirm your slot over a phone call.</p>
-        <form id="enrollForm">
-          <div class="form-row">
-            <div class="field"><label>Full Name</label><input type="text" name="name" required placeholder="Your name"/></div>
-            <div class="field"><label>Phone Number</label><input type="tel" name="phone" required placeholder="10-digit mobile"/></div>
-          </div>
-          <div class="form-row">
-            <div class="field">
-              <label>Course</label>
-              <select name="course" required>
-                <option value="">Select course</option>
-                <option value="Two Wheeler">Two Wheeler Training</option>
-                <option value="Four Wheeler">Four Wheeler Training</option>
-                <option value="LLR">Learner's Licence (LLR)</option>
-                <option value="Licence Renewal">Licence Renewal</option>
-              </select>
-            </div>
-            <div class="field"><label>Preferred Date</label><input type="date" name="date"/></div>
-          </div>
-          <div class="field"><label>Message (optional)</label><textarea name="message" rows="3" placeholder="Anything you'd like us to know"></textarea></div>
-          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Submit Enrollment</button>
-          <div class="form-msg" id="enrollMsg"></div>
-        </form>
+
+    <div id="contact">
+      <div class="info-card">
+        <h3>Contact Information</h3>
+        <div class="info-row"><div class="ic">📞</div><div><b>Call / WhatsApp</b><p>${SCHOOL.phones.join(" · ")}</p></div></div>
+        <div class="info-row"><div class="ic">📍</div><div><b>Address</b><p>${SCHOOL.address}</p></div></div>
+        <div class="info-row"><div class="ic">🕒</div><div><b>Working Hours</b><p>Mon – Sat: 7:00 AM – 8:00 PM</p></div></div>
+        <div class="map-frame" style="background:linear-gradient(135deg,#1a3a8a,#0c1f4b);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;">📍 Sindhanur, Raichur District</div>
       </div>
 
-      <div class="form-card reveal">
+      <div class="form-card" style="margin-top:26px;">
         <h3>Quick Message</h3>
-        <p class="small">Have a question first? Send us a message.</p>
+        <p class="small">Have a question? Send us a message directly.</p>
         <form id="contactForm">
           <div class="field"><label>Name</label><input type="text" name="name" required/></div>
           <div class="field"><label>Phone</label><input type="tel" name="phone" required/></div>
-          <div class="field"><label>Message</label><textarea name="message" rows="4" required></textarea></div>
-          <button type="submit" class="btn btn-outline-dark" style="width:100%;justify-content:center;">Send Message</button>
+          <div class="field"><label>Message</label><textarea name="message" rows="3" required></textarea></div>
+          <button type="submit" class="btn btn-gold" style="width:100%;">Send Message</button>
           <div class="form-msg" id="contactMsg"></div>
         </form>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- MAP + CONTACT -->
-<section class="section" id="visit">
-  <div class="container">
-    <div class="section-head reveal">
-      <div class="eyebrow">Find Us</div>
-      <h2>Visit Our School</h2>
-      <div class="kn-line kn">ನಮ್ಮ ಶಾಲೆಗೆ ಭೇಟಿ ನೀಡಿ</div>
-    </div>
-    <div class="map-contact reveal">
-      <div class="contact-info">
-        <h3>Contact Information</h3>
-        <div class="info-row">
-          <div class="ic">${ICONS.phone}</div>
-          <div><label>Call / WhatsApp</label><div class="val">${SCHOOL.phones.join(" · ")}</div></div>
-        </div>
-        <div class="info-row">
-          <div class="ic">${ICONS.pin}</div>
-          <div><label>Address</label><div class="val">${SCHOOL.address}</div></div>
-        </div>
-        <div class="info-row">
-          <div class="ic">${ICONS.clock}</div>
-          <div><label>Working Hours</label><div class="val">Mon – Sat, 7:00 AM – 8:00 PM</div></div>
-        </div>
-        <div style="margin-top:auto;padding-top:10px;">
-          <a href="${MAP_DIRECTIONS_URL}" target="_blank" class="btn btn-primary" style="width:100%;justify-content:center;">Get Directions</a>
-        </div>
-      </div>
-      <div class="map-frame">
-        <iframe src="${MAP_EMBED_URL}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="School location on Google Maps"></iframe>
       </div>
     </div>
   </div>
@@ -403,45 +586,42 @@ function renderPage() {
 <footer>
   <div class="container footer-grid">
     <div>
-      <h4>New Sarathi Motor Driving Training School</h4>
-      <p class="kn">${SCHOOL.taglineKn}</p>
-      <p>${SCHOOL.taglineEn}. Join today, drive tomorrow — be a responsible driver.</p>
+      <h4>${SCHOOL.name}</h4>
+      <p>${SCHOOL.tagline} — ${SCHOOL.kannadaTagline}</p>
+      <p>Join Today, Drive Tomorrow. Be a responsible driver.</p>
     </div>
     <div>
       <h4>Quick Links</h4>
       <a href="#services">Services</a>
       <a href="#courses">Courses</a>
-      <a href="#owner">Instructor</a>
-      <a href="#reviews">Reviews</a>
+      <a href="#why">Why Us</a>
+      <a href="#testimonials">Reviews</a>
     </div>
     <div>
       <h4>Services</h4>
-      <a href="#services">LLR</a>
-      <a href="#services">Driving Licence</a>
-      <a href="#courses">Driving Training</a>
-      <a href="#services">Licence Renewal</a>
+      ${SCHOOL.services.map(s => `<a href="#services">${s.title}</a>`).join("")}
     </div>
     <div>
       <h4>Get in Touch</h4>
-      ${SCHOOL.phones.map(p => `<a href="tel:+91${p}">${p}</a>`).join("")}
+      ${SCHOOL.phones.map(p => `<a href="tel:+91${p}">📞 ${p}</a>`).join("")}
       <p>${SCHOOL.address}</p>
     </div>
   </div>
-  <div class="footer-bottom">© ${new Date().getFullYear()} ${SCHOOL.nameEn}. All rights reserved.</div>
+  <div class="footer-bottom">© ${new Date().getFullYear()} ${SCHOOL.name}. All rights reserved.</div>
 </footer>
 
 <!-- FLOATING BUTTONS -->
 <div class="floaters">
-  <a class="fab wa" href="https://wa.me/${SCHOOL.whatsapp}" target="_blank" title="WhatsApp Us">${ICONS.whatsapp}</a>
-  <a class="fab call" href="tel:+91${SCHOOL.phones[0]}" title="Call Us">${ICONS.phone.replace('currentColor', '#fff')}</a>
+  <a class="fab wa" href="https://wa.me/${SCHOOL.whatsapp}" target="_blank" title="WhatsApp Us">💬</a>
+  <a class="fab call" href="tel:+91${SCHOOL.phones[0]}" title="Call Us">📞</a>
 </div>
 
 <!-- QUICK ENROLL MODAL -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal()">✕</button>
-    <h3 style="font-family:var(--f-display-en);color:var(--ink);font-weight:600;margin-bottom:6px;">Quick Enrollment</h3>
-    <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:20px;">We'll call you back within a few hours.</p>
+    <h3 style="color:var(--navy);font-weight:800;margin-bottom:10px;">Quick Enrollment</h3>
+    <p style="color:#6a7290;font-size:13.5px;margin-bottom:20px;">We'll call you back within a few hours.</p>
     <form id="quickForm">
       <div class="field"><label>Name</label><input type="text" name="name" required/></div>
       <div class="field"><label>Phone</label><input type="tel" name="phone" required/></div>
@@ -452,13 +632,69 @@ function renderPage() {
           <option value="Four Wheeler">Four Wheeler</option>
         </select>
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Submit</button>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Submit</button>
       <div class="form-msg" id="quickMsg"></div>
     </form>
   </div>
 </div>
 
-<script src="/js/main.js"></script>
+<script>
+  // ---------- Mobile nav ----------
+  document.querySelectorAll('.navlinks a').forEach(a=>{
+    a.addEventListener('click', ()=> document.getElementById('navlinks').classList.remove('open'));
+  });
+
+  // ---------- Modal ----------
+  function openModal(course){
+    document.getElementById('modalOverlay').classList.add('show');
+    if(course) document.getElementById('quickCourse').value = course;
+  }
+  function closeModal(){
+    document.getElementById('modalOverlay').classList.remove('show');
+  }
+  document.getElementById('modalOverlay').addEventListener('click', (e)=>{
+    if(e.target.id === 'modalOverlay') closeModal();
+  });
+
+  // ---------- Helper to submit forms to backend ----------
+  async function submitForm(formEl, endpoint, msgEl, extra){
+    formEl.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(formEl).entries());
+      Object.assign(data, extra || {});
+      msgEl.className = 'form-msg';
+      msgEl.style.display = 'none';
+      try{
+        const res = await fetch(endpoint, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if(result.success){
+          msgEl.textContent = result.message || 'Submitted successfully! We will contact you soon.';
+          msgEl.className = 'form-msg ok';
+          formEl.reset();
+        } else {
+          msgEl.textContent = result.message || 'Something went wrong. Please try again.';
+          msgEl.className = 'form-msg err';
+        }
+      }catch(err){
+        msgEl.textContent = 'Network error. Please check your connection.';
+        msgEl.className = 'form-msg err';
+      }
+    });
+  }
+
+  submitForm(document.getElementById('enrollForm'), '/api/enroll', document.getElementById('enrollMsg'));
+  submitForm(document.getElementById('contactForm'), '/api/contact', document.getElementById('contactMsg'));
+  submitForm(document.getElementById('quickForm'), '/api/enroll', document.getElementById('quickMsg'));
+
+  // Close modal on success after short delay
+  document.getElementById('quickForm').addEventListener('submit', ()=>{
+    setTimeout(()=>{ closeModal(); }, 1800);
+  });
+</script>
 </body>
 </html>`;
 }
@@ -467,7 +703,7 @@ function renderPage() {
    ADMIN DASHBOARD PAGE
 -------------------------------------------------------------------- */
 function renderAdmin(db) {
-  const rows = (arr) =>
+  const rows = (arr, type) =>
     arr
       .slice()
       .reverse()
@@ -485,34 +721,34 @@ function renderAdmin(db) {
       .join("");
 
   return `<!DOCTYPE html>
-<html><head><meta charset="UTF-8"/><title>Admin Dashboard - ${SCHOOL.nameEn}</title>
+<html><head><meta charset="UTF-8"/><title>Admin Dashboard - ${SCHOOL.name}</title>
 <style>
-  body{font-family:Inter,Arial,sans-serif;background:#FBF7EE;margin:0;padding:30px;color:#14213D;}
-  h1{color:#14213D;}
+  body{font-family:Poppins,Arial,sans-serif;background:#f6f7fb;margin:0;padding:30px;color:#1b2340;}
+  h1{color:#0c1f4b;}
   .stats{display:flex;gap:20px;margin:20px 0 30px;}
-  .stat{background:#14213D;color:#fff;padding:20px 30px;border-radius:14px;}
-  .stat h2{font-size:28px;color:#E2A426;}
+  .stat{background:#0c1f4b;color:#fff;padding:20px 30px;border-radius:14px;}
+  .stat h2{font-size:28px;color:#f4b400;}
   table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,0.08);margin-bottom:40px;}
   th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #eee;font-size:14px;}
-  th{background:#14213D;color:#fff;}
-  tr:hover{background:#F1EADA;}
-  h2.section-title{color:#A6291B;margin:30px 0 10px;}
+  th{background:#0c1f4b;color:#fff;}
+  tr:hover{background:#f6f7fb;}
+  h2.section-title{color:#c8102e;margin:30px 0 10px;}
 </style>
 </head>
 <body>
-  <h1>New Sarathi — Admin Dashboard</h1>
+  <h1>🚦 ${SCHOOL.name} — Admin Dashboard</h1>
   <div class="stats">
     <div class="stat"><h2>${db.enrollments.length}</h2><p>Total Enrollments</p></div>
     <div class="stat"><h2>${db.contacts.length}</h2><p>Total Contact Messages</p></div>
   </div>
 
-  <h2 class="section-title">Enrollment Submissions</h2>
+  <h2 class="section-title">📋 Enrollment Submissions</h2>
   <table>
     <tr><th>ID</th><th>Name</th><th>Phone</th><th>Course</th><th>Message</th><th>Date</th></tr>
     ${rows(db.enrollments) || "<tr><td colspan='6'>No enrollments yet</td></tr>"}
   </table>
 
-  <h2 class="section-title">Contact Messages</h2>
+  <h2 class="section-title">✉️ Contact Messages</h2>
   <table>
     <tr><th>ID</th><th>Name</th><th>Phone</th><th>Extra</th><th>Message</th><th>Date</th></tr>
     ${rows(db.contacts) || "<tr><td colspan='6'>No messages yet</td></tr>"}
@@ -523,8 +759,13 @@ function renderAdmin(db) {
 /* --------------------------------------------------------------------
    ROUTES
 -------------------------------------------------------------------- */
-app.get("/", (req, res) => res.send(renderPage()));
 
+// Frontend
+app.get("/", (req, res) => {
+  res.send(renderPage());
+});
+
+// Admin dashboard (protected with a simple key — replace with real auth for production)
 app.get("/admin", (req, res) => {
   if (req.query.key !== ADMIN_KEY) {
     return res
@@ -533,9 +774,11 @@ app.get("/admin", (req, res) => {
         "<h2 style='font-family:sans-serif'>401 Unauthorized</h2><p style='font-family:sans-serif'>Add ?key=YOUR_ADMIN_KEY to the URL.</p>"
       );
   }
-  res.send(renderAdmin(readDB()));
+  const db = readDB();
+  res.send(renderAdmin(db));
 });
 
+// API: Enroll
 app.post("/api/enroll", (req, res) => {
   const { name, phone, course, date, message } = req.body;
   if (!name || !phone) {
@@ -559,6 +802,7 @@ app.post("/api/enroll", (req, res) => {
   });
 });
 
+// API: Contact
 app.post("/api/contact", (req, res) => {
   const { name, phone, message, email } = req.body;
   if (!name || !phone || !message) {
@@ -578,16 +822,20 @@ app.post("/api/contact", (req, res) => {
   res.json({ success: true, message: `Thanks ${name}, we received your message and will reply soon!` });
 });
 
+// API: raw data (for future dashboards / integrations)
 app.get("/api/stats", (req, res) => {
   const db = readDB();
-  res.json({ totalEnrollments: db.enrollments.length, totalContacts: db.contacts.length });
+  res.json({
+    totalEnrollments: db.enrollments.length,
+    totalContacts: db.contacts.length,
+  });
 });
 
 /* --------------------------------------------------------------------
-   START
+   START SERVER
 -------------------------------------------------------------------- */
 app.listen(PORT, () => {
-  console.log(`\n${SCHOOL.nameEn} website running!`);
-  console.log(`   Website : http://localhost:${PORT}`);
-  console.log(`   Admin   : http://localhost:${PORT}/admin?key=${ADMIN_KEY}\n`);
+  console.log(`\n🚦 ${SCHOOL.name} website running!`);
+  console.log(`   ➜ Website : http://localhost:${PORT}`);
+  console.log(`   ➜ Admin   : http://localhost:${PORT}/admin?key=${ADMIN_KEY}\n`);
 });
