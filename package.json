@@ -1,7 +1,7 @@
 {
   "name": "new-sarathi-driving-school",
-  "version": "1.0.0",
-  "description": "Full-stack website for New Sarathi Motor Driving Training School",
+  "version": "3.0.0",
+  "description": "Full-stack trilingual (English/Kannada/Hindi) website for New Sarathi Motor Driving Training School",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

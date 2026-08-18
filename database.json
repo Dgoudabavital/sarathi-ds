@@ -1,0 +1,23 @@
+{
+  "enrollments": [
+    {
+      "id": 1,
+      "name": "dgouda",
+      "phone": "1234567890",
+      "course": "Two Wheeler",
+      "date": "2007-04-02",
+      "message": "",
+      "createdAt": "2026-08-18T09:48:03.862Z"
+    },
+    {
+      "id": 2,
+      "name": "dg",
+      "phone": "9019985842",
+      "course": "Two Wheeler",
+      "date": "20005-04-09",
+      "message": "",
+      "createdAt": "2026-08-18T09:53:31.700Z"
+    }
+  ],
+  "contacts": []
+}
